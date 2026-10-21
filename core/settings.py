@@ -217,10 +217,19 @@ else:
     MEDIA_URL = '/media/'
     MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-CORS_ALLOWED_ORIGINS = env.list('DJANGO_CORS_ORIGINS', default=[
-    'http://localhost:4200',
-    'http://127.0.0.1:4200',
-])
+# ==============================================================================
+# CORS: orígenes del frontend Angular autorizados a llamar a la API.
+# ==============================================================================
+# La variable DJANGO_CORS_ORIGINS (lista separada por comas) AMPLÍA esta lista,
+# no la sustituye. Así el frontend en producción y el de desarrollo local
+# siempre quedan permitidos aunque la variable no esté definida en Render.
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
+    env.list('DJANGO_CORS_ORIGINS', default=[]) + [
+        'https://retro-app-xi.vercel.app',  # Frontend en producción (Vercel)
+        'http://localhost:4200',            # Desarrollo local de Angular
+        'http://127.0.0.1:4200',
+    ]
+))
 
 CORS_ALLOW_CREDENTIALS = True
 
