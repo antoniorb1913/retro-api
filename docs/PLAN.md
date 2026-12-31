@@ -1,4 +1,43 @@
-# PLAN — Álbumes: de «cromo» a «juego»
+# PLAN — Álbumes: borrar desde el listado y volver al álbum de origen
+
+> Estado: **completado**. Tareas 1 y 2 completadas el 31/12/2026.
+> Fecha: 31/12/2026.
+
+- **Objetivo:** eliminar un álbum desde el listado de la pestaña Álbumes y devolver al álbum de
+  origen cuando se abra un juego desde él.
+- **Alcance:** frontend (`retro-app`). Sin cambios de backend, API, modelo ni migraciones.
+- **Criterio de aceptación:** cada tarjeta del listado permite eliminar su álbum con confirmación,
+  desaparece de la lista al terminar y muestra un error si falla; el detalle del juego vuelve al
+  álbum cuando se entró desde él y a `/games` en el resto de casos; tests y build en verde.
+- **Origen:** petición directa del humano del 31/12/2026.
+- **Ramas de trabajo:** `feat/T03-borrar-album-listado` (tarea 1, PR #8) y
+  `feat/T04-volver-al-album` (tarea 2, PR #9).
+
+## Decisiones
+
+1. **Solo frontend:** se reutiliza `DELETE /api/albums/{id}/`; no se toca el backend ni el
+   contrato.
+2. **Confirmación:** eliminar un álbum avisa de que se borran también sus juegos y portadas. Los
+   juegos del inventario no se tocan.
+3. **Origen:** el enlace del álbum al juego pasará el id del álbum; el botón del detalle decidirá
+   entre volver al álbum o a `/games`.
+4. **Texto:** cuando el juego se abra desde un álbum, el botón dirá «← Volver al álbum»; si no,
+   seguirá diciendo «← Volver a juegos».
+5. **Edición:** no se conserva el origen al pasar por el formulario de edición del juego; queda
+   fuera de este listado.
+
+## Tareas
+
+- [x] **1. Eliminar álbum desde el listado de Álbumes** — botón con confirmación, estado de
+  borrado, error y tests. · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-borrar-y-volver.md`
+- [x] **2. Volver al álbum de origen desde el detalle del juego** — conservar el origen en la
+  navegación y decidir el destino del botón «Volver». · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-borrar-y-volver.md`
+
+---
+
+# Listado anterior — Álbumes: de «cromo» a «juego»
 
 > Estado: **completado**. Tareas 1 y 2 completadas el 31/12/2026.
 > Fecha: 31/12/2026.
