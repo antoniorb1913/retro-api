@@ -82,15 +82,21 @@ retro-api/
 │  │  ├─ Console.py           # Console(ItemBase) + edition
 │  │  ├─ Game.py              # Game(ItemBase) + edition
 │  │  ├─ Accessory.py         # Accessory(ItemBase)
+│  │  ├─ Album.py             # Album (saga)
+│  │  ├─ AlbumGame.py         # AlbumGame (cromo) + portada WebP + color de acento
 │  │  ├─ Missing_component.py # MissingComponent (name único)
 │  │  └─ Image.py             # ItemImage (GenericForeignKey) + WebP + signals
+│  ├─ images.py               # conversión a WebP + color de acento (compartido)
+│  ├─ titles.py               # normalización de títulos para "en colección"
 │  ├─ api/
-│  │  ├─ router.py            # DefaultRouter → consoles/games/accessories/images/components
-│  │  ├─ serializers/         # un archivo por modelo (+ item_base.py, image.py)
+│  │  ├─ router.py            # DefaultRouter → inventario + albums + album-games
+│  │  ├─ serializers/         # un archivo por modelo (+ item_base.py, image.py, album.py, album_game.py)
 │  │  └─ views/               # un ViewSet por recurso (view_<recurso>.py)
-│  ├─ migrations/             # 0001 → 0014
-│  ├─ admin.py                # Admin con ItemImageInline genérico
-│  └─ tests.py, views.py
+│  ├─ migrations/             # 0001 → 0015
+│  ├─ management/
+│  │  └─ commands/import_album.py  # importación masiva de un álbum + portadas
+│  ├─ admin.py                # Admin con ItemImageInline y Álbumes/Cromos
+│  └─ tests/ (paquete), views.py
 ├─ media/                     # Archivos subidos (NO versionado, servido en /media/)
 ├─ Dockerfile                 # python:3.12-slim + gcc/libpq-dev + requirements
 ├─ docker-compose.yml         # servicios db (postgres:16) y api
@@ -120,6 +126,7 @@ retro-app/
 │     ├─ app.routes.ts         # rutas raíz (login, layout protegido, lazy features)
 │     ├─ core/                 # servicios y piezas globales (singleton)
 │     │  ├─ api.service.ts             # CRUD genérico tipado
+│     │  ├─ api-error.ts               # primer mensaje de error de DRF
 │     │  ├─ auth.service.ts            # JWT + signals
 │     │  ├─ auth.interceptor.ts        # Bearer + refresh en 401
 │     │  ├─ auth.guard.ts              # protección de rutas
@@ -132,7 +139,8 @@ retro-app/
 │     │  ├─ dashboard/dashboard.component.*
 │     │  ├─ consoles/  {console.service.ts, consoles.routes.ts, list/, detail/, form/}
 │     │  ├─ games/     {game.service.ts, games.routes.ts, list/, detail/, form/}
-│     │  └─ accessories/{accessory.service.ts, accessories.routes.ts, list/, detail/, form/}
+│     │  ├─ accessories/{accessory.service.ts, accessories.routes.ts, list/, detail/, form/}
+│     │  └─ albums/     {album.service.ts, album-game.service.ts, albums.routes.ts, list/, detail/, form/, manage/}
 │     └─ shared/               # reutilizable
 │        ├─ image-upload/image-upload.component.*
 │        └─ pagination/pagination.component.*
@@ -258,6 +266,16 @@ recarga solo (el contenedor monta el código como volumen), aunque si se toca `s
   (calidad 80) con Pillow/pillow-heif y renombra a `.webp`; las rutas se organizan
   como `media/<modelo>s/<slug-nombre>-<id>/<archivo>`; dos signals borran el archivo físico
   al eliminarlo (`post_delete`) o al reemplazarlo (`pre_save`).
+- `Album` (`inventory/models/Album.py:4`) y `AlbumGame` (`inventory/models/AlbumGame.py:28`):
+  un álbum es una saga (nombre único) y cada cromo es un juego con título, año opcional y una
+  portada única convertida a **WebP** (máx. 640 px de ancho) con color de acento. El título del
+  cromo no se repite dentro del mismo álbum. Un cromo está «en colección» si existe un `Game` del
+  inventario con el mismo título normalizado (sin mayúsculas, tildes ni puntuación); no hay enlace
+  manual. La conversión a WebP y el color de acento viven en `inventory/images.py`.
+- **Terminología visible:** en la interfaz de la app, las fichas de un álbum se llaman
+  **juego(s)**; el modelo sigue siendo `AlbumGame`, la API `/api/album-games/`, las rutas
+  `/albums/:id/cromos` y el admin/importación conservan «cromo». El mensaje de validación visible
+  del backend usa «juego».
 - Choices y etiquetas: estado (`SEALED/MINT/GOOD/FAIR`), plataforma (~33 plataformas),
   tienda (13 tiendas), protección (`Sin funda/Bolsa plástica/Funda PET`).
 - Usuario: `User(AbstractUser)` con login por **email** (`USERNAME_FIELD = 'email'`).
@@ -273,11 +291,15 @@ Base: `http://localhost:8000/api/` (en el frontend sale de `environment.apiUrl` 
 | Accesorios | `/api/accessories/`, `/api/accessories/{id}/` | GET, POST, PUT, PATCH, DELETE |
 | Imágenes | `/api/images/`, `/api/images/{id}/` | GET, POST (multipart), DELETE |
 | Componentes faltantes | `/api/components/`, `/api/components/{id}/` | GET, POST, PUT, PATCH, DELETE |
+| Álbumes | `/api/albums/`, `/api/albums/{id}/` | GET, POST, PUT, PATCH, DELETE |
+| Cromos | `/api/album-games/`, `/api/album-games/{id}/` | GET, POST, PUT, PATCH, DELETE |
 | Auth | `/api/api/token/`, `/api/api/token/refresh/` | POST |
 
-- **Búsqueda**: `?search=` (campos `name`, `model`, `platform`, `region`; en componentes `name`).
+- **Búsqueda**: `?search=` (campos `name`, `model`, `platform`, `region`; en componentes `name`;
+  en álbumes `name`; en cromos `title` y el nombre del álbum).
 - **Ordenación**: `?ordering=name` / `?ordering=-total_price` (permitidos: `name`, `platform`,
-  `status`, `created_at`, `price`, `total_price`).
+  `status`, `created_at`, `price`, `total_price`; en álbumes `name`, `created_at`; en cromos
+  `release_year`, `title`, `created_at`).
 - **Precio**: `price` es el precio del artículo y `total_price` lo pagado con gastos. Si no se envía
   el total, el backend copia `price`; si el total es **menor** que el precio del artículo, la API
   responde 400 con `{"total_price": ["El total no puede ser menor que el precio del artículo."]}`.
@@ -287,6 +309,26 @@ Base: `http://localhost:8000/api/` (en el frontend sale de `environment.apiUrl` 
 - **Escritura de M2M**: se envía `missing_component_ids: [1, 2]` (write-only); la lectura devuelve
   `missing_components` (objetos) e `images` (URLs). El serializer expone además
   `status_display` y `platform_display`.
+- **Álbumes**: `/api/albums/` devuelve, además de `id` y `name`, `total_games`, `owned_games` y
+  `total_spent` y `preview_games` (hasta 4 cromos con `id`, `title`, `release_year`, `cover`,
+  `accent_color` y `owned`). Esos cuatro campos se calculan y son de solo lectura.
+- **Gasto de la saga**: `total_spent` es una cadena decimal (`"0.00"` si no hay coincidencias) con
+  la suma de `total_price` (o `price` si falta) de todas las fichas de `Game` cuyo título normalizado
+  coincide con algún cromo del álbum. Las copias repetidas del mismo juego suman todas. La vista
+  previa de los cromos (`preview_games`) no incluye `game_id`.
+- **Cromos**: `/api/album-games/`; se filtra con `?album=<id>` (un valor no numérico responde 400).
+  Campos: `id`, `album`, `title`, `release_year`, `cover`, `accent_color`, `owned`, `game_id`,
+  `created_at` y `updated_at`; `accent_color`, `owned` y `game_id` son de solo lectura. La portada se envía por
+  `multipart/form-data` en el campo `cover` y se guarda como WebP (máx. 640 px de ancho); las
+  portadas de los cromos no usan `/api/images/`. Un título repetido en el mismo álbum responde
+  400 con `title`.
+- **Enlace del cromo**: `game_id` es el id del `Game` del inventario que corresponde al cromo, o
+  `null` si no existe. Si hay varias copias, se elige una con precio registrado y, si empatan, la de
+  menor id. Usa el mismo título normalizado que la propiedad «en colección».
+- **Propiedad «en colección»**: `owned` es true si hay algún `Game` del inventario cuyo `name`
+  normalizado coincide con el `title` del cromo (sin distinguir mayúsculas, tildes, signos de
+  puntuación ni espacios de más). No existe enlace manual; los títulos de un álbum se ponen con el
+  mismo nombre que los juegos del inventario.
 - **Subida de imagen** (`POST /api/images/`, `multipart/form-data`): campos `image`,
   `content_type_model` y `object_id`. Desde E5 (29/09/2026) **`content_type_model` es una lista
   cerrada** (`console` | `game` | `accessory`) y el artículo indicado por `object_id` **tiene que
@@ -436,8 +478,9 @@ Frontend (`retro-app`):
 - Comando: `npm test`.
 - **`npm test` ya funciona** (arreglado el 30/09/2026, tarea E1). Venía roto de la plantilla de
   Angular: `src/app/app.spec.ts` importaba `./app` cuando el archivo real es `app.component.ts`, y
-  eso hacía fallar **todos** los tests antes de empezar. Ahora hay **20 tests en verde**
-  (`app.spec.ts` + `core/auth.service.spec.ts`). Reglas que se derivan de aquello:
+  eso hacía fallar **todos** los tests antes de empezar. Al cerrar la tarea 8 hay **70 tests en
+  verde** (`app.spec.ts`, `core/auth.service.spec.ts` y `features/albums/`). Reglas que se derivan
+  de aquello:
   - **Los `.spec.ts` van al lado del archivo** que prueban, con el mismo nombre
     (`auth.service.ts` → `auth.service.spec.ts`). Hoy no hay carpeta de tests aparte ni archivo de
     configuración propio: Vitest lo levanta el builder `@angular/build:unit-test` de `angular.json`.

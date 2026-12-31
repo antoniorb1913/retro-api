@@ -3,12 +3,34 @@ from django.contrib.contenttypes.admin import GenericTabularInline
 from .models.Game import Game
 from .models.Console import Console
 from .models.Accessory import Accessory
+from .models.Album import Album
+from .models.AlbumGame import AlbumGame
 from .models.Image import ItemImage
 from .models.Missing_component import MissingComponent
 
 class ItemImageInline(GenericTabularInline):
     model = ItemImage
     extra = 1
+
+
+class AlbumGameInline(admin.TabularInline):
+    model = AlbumGame
+    extra = 1
+
+
+@admin.register(Album)
+class AlbumAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'created_at')
+    search_fields = ('name',)
+    inlines = [AlbumGameInline]
+
+
+@admin.register(AlbumGame)
+class AlbumGameAdmin(admin.ModelAdmin):
+    list_display = ('id', 'title', 'album', 'release_year', 'accent_color')
+    list_filter = ('album',)
+    search_fields = ('title', 'album__name')
+    list_select_related = ('album',)
 
 
 @admin.register(Console)

@@ -1,16 +1,11 @@
 import os
-import io
 from django.db import models
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
-from django.core.files.base import ContentFile
 from django.utils.text import slugify
-from PIL import Image
-import pillow_heif
-
-pillow_heif.register_heif_opener()
+from inventory.images import convert_image_to_webp
 
 
 def item_image_upload_path(instance, filename):
@@ -46,28 +41,12 @@ class ItemImage(models.Model):
     def save(self, *args, **kwargs):
         if self.image:
             name = self.image.name.lower()
-            
-            # Filtro inteligente: Si NO es webp, lo convertimos
-            if not name.endswith('.webp'):
-                # 1. Abrimos la imagen original (HEIC, PNG, JPG, etc.) con Pillow
-                img = Image.open(self.image)
-                
-                # 2. Homogeneizamos el espectro de color al estándar RGB
-                if img.mode != 'RGB':
-                    img = img.convert('RGB')
-                
-                # 3. Procesamos y comprimimos a WebP usando la memoria RAM
-                output = io.BytesIO()
-                img.save(output, format='WEBP', quality=80)
-                output.seek(0)
-                
-                # 4. Modificamos la extensión del nombre del archivo por fuera
-                new_name = self.image.name.rsplit('.', 1)[0] + '.webp'
-                
-                # 5. Sustituimos el archivo original por el nuevo WebP real en memoria
-                self.image = ContentFile(output.read(), name=new_name)
 
-        # 6. Pasamos el testigo a Django para el guardado físico y en Postgres
+            # Si no es webp, lo convertimos. La conversión vive en `inventory/images.py` porque
+            # las portadas de los álbumes también la usan.
+            if not name.endswith('.webp'):
+                self.image = convert_image_to_webp(self.image)
+
         super().save(*args, **kwargs)
 
     def __str__(self):
