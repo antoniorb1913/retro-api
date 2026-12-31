@@ -1,0 +1,75 @@
+{
+  "album": "Grand Theft Auto",
+  "items": [
+    {
+      "file": "gta.png",
+      "title": "Grand Theft Auto",
+      "release_year": 1997
+    },
+    {
+      "file": "gta_2.png",
+      "title": "Grand Theft Auto 2",
+      "release_year": 1999
+    },
+    {
+      "file": "gta_london.png",
+      "title": "Grand Theft Auto: London 1969",
+      "release_year": 1999
+    },
+    {
+      "file": "gta_3.png",
+      "title": "Grand Theft Auto: III",
+      "release_year": 2001
+    },
+    {
+      "file": "gta_vice_city.jpeg",
+      "title": "Grand Theft Auto: Vice City",
+      "release_year": 2002
+    },
+    {
+      "file": "gta_advance.jpeg",
+      "title": "Grand Theft Auto Advance",
+      "release_year": 2004
+    },
+    {
+      "file": "gta_san_aandreas.jpeg",
+      "title": "Grand Theft Auto: San Andreas",
+      "release_year": 2004
+    },
+    {
+      "file": "gta_liberty_city_stories.jpeg",
+      "title": "Grand Theft Auto: Liberty City Stories",
+      "release_year": 2005
+    },
+    {
+      "file": "gta_vice_city_stories.jpeg",
+      "title": "Grand Theft Auto: Vice City Stories",
+      "release_year": 2006
+    },
+    {
+      "file": "gta_iv.jpeg",
+      "title": "Grand Theft Auto: IV",
+      "release_year": 2008
+    },
+    {
+      "file": "gta_iv_dos_episodios_dlc.jpeg",
+      "title": "Grand Theft Auto: Episodes from Liberty City",
+      "release_year": 2009
+    },
+    {
+      "file": "gta_chinatown_wars.jpeg",
+      "title": "Grand Theft Auto: Chinatown Wars",
+      "release_year": 2009
+    },
+    {
+      "file": "gta_v.jpeg",
+      "title": "Grand Theft Auto: V",
+      "release_year": 2013
+    },
+    {
+      "file": "gta_vi.png",
+      "title": "Grand Theft Auto: VI",
+      "release_year": 2026
+    }
+  ]
+}

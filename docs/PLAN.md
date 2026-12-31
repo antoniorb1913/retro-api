@@ -1,4 +1,256 @@
-# PLAN — Mejoras de RETRO_INVENTORY
+# PLAN — Álbumes: de «cromo» a «juego»
+
+> Estado: **completado**. Tareas 1 y 2 completadas el 31/12/2026.
+> Fecha: 31/12/2026.
+
+- **Objetivo:** que la interfaz de la app llame **juego(s)** a las fichas de un álbum en lugar de
+  «cromo(s)», con singular y plural correctos.
+- **Alcance:** ambos repos. Frontend: todos los textos visibles (lista, detalle, gestión,
+  formularios, avisos y etiquetas accesibles). Backend: solo el mensaje de validación de título
+  repetido que se ve en el formulario. Sin cambios de modelo, migraciones, rutas ni contrato de
+  campos.
+- **Criterio de aceptación:** no queda ninguna mención visible a «cromo»/«cromos» en la app; se usa
+  «juego»/«juegos» con concordancia; el mensaje del backend dice «juego»; tests actualizados y
+  suites/build en verde. Las rutas `/albums/:id/cromos`, el modelo `AlbumGame`, la API
+  `/api/album-games/`, el admin y los mensajes de importación no cambian.
+- **Origen:** petición directa del humano del 31/12/2026: «en las partes donde pone cromos que no
+  ponga eso que ponga juego o juegos si es en plural».
+- **Rama:** la que use el humano; propuesta: `feat/albumes`. El agente no ejecuta Git.
+
+## Decisiones
+
+1. **Solo lo visible:** se cambian los textos de la interfaz (incluidas etiquetas `aria`, títulos de
+   botones, mensajes de carga/vacío/error, confirmaciones y tooltips) y el mensaje de validación
+   del backend que aparece en el formulario. No se renombran archivos, rutas, modelos ni campos de
+   la API.
+2. **Gramática:** «cromo» → «juego», «cromos» → «juegos»; se reescriben las frases que quedarían
+   raras con una sustitución literal, como «Cada juego es un cromo».
+3. **Tests:** se actualizan las expectativas existentes; no hay lógica nueva que requiera tests
+   nuevos.
+4. **Documentación:** al cerrar se añade en `AGENTS.md` una nota de terminología visible y se
+   escriben los historiales de este nuevo listado.
+
+## Tareas
+
+- [x] **1. Textos visibles de «cromo» a «juego»** — frontend (listado, detalle, gestión y
+  formularios) y mensaje de validación del backend; actualizar tests. · repo: `ambos`
+  ✅ Completada el 31/12/2026 — docs: `retro-api/docs/history/2026-12-31-albumes-terminologia.md` y
+  `retro-app/docs/history/2026-12-31-albumes-terminologia.md`
+- [x] **2. Cierre** — documentación, nota en `AGENTS.md`, suites completas y build. · repo: `ambos`
+  ✅ Completada el 31/12/2026 — docs: `retro-api/docs/history/2026-12-31-albumes-terminologia.md` y
+  `retro-app/docs/history/2026-12-31-albumes-terminologia.md`
+
+## Detalle de las tareas
+
+### 1. Textos visibles de «cromo» a «juego»
+
+Cambiar en el frontend todas las cadenas visibles que dicen «cromo»/«cromos» por «juego»/«juegos»,
+adaptando la concordancia. Incluye la lista de álbumes, el detalle, la gestión, los formularios de
+álbum y de juego, los mensajes de carga/vacío/error, las confirmaciones, los `aria-label` y el
+texto introductorio de la lista. Cambiar el mensaje de validación del backend a «Ya hay un juego con
+ese título en este álbum.» y actualizar los tests que comprueban esos textos. Las rutas, el modelo y
+la API no se tocan.
+
+### 2. Cierre
+
+Verificar las suites completas y el build, revisar que no queden textos visibles «cromo» en la app,
+añadir la nota de terminología en `AGENTS.md` y actualizar el plan y los historiales.
+
+## Archivos previstos (aviso)
+
+- **Frontend:** `list/list.component.html`, `detail/detail.component.ts`,
+  `detail/detail.component.html`, `manage/manage.component.ts`, `manage/manage.component.html`,
+  `form/album-form.component.ts`, `form/album-form.component.html`,
+  `form/album-game-form.component.ts`, `form/album-game-form.component.html` y sus `.spec.ts`.
+- **Backend:** `inventory/api/serializers/album_game.py` (mensaje de validación) y tests que lo
+  cubran.
+- **Documentación:** este plan, los historiales nuevos y una nota en las tres copias de
+  `AGENTS.md` al cerrar.
+
+---
+
+# Listado anterior — Álbumes de sagas
+
+> Estado: **completado**. Tareas 1-9 completadas el 31/12/2026.
+> Fecha: 31/12/2026.
+> Diseño de referencia: `mockups/album-gta/` (boceto aprobado el 31/12/2026).
+
+- **Objetivo:** añadir la sección **Álbumes**. Cada álbum es una saga y dentro se muestran sus
+  juegos como cromos. Cada cromo muestra **solo la portada**, en un marco **cuadrado**: a color si
+  el juego está en el inventario y en blanco y negro si falta. La cabecera del álbum resume el
+  progreso (porcentaje y cuántos faltan).
+- **Alcance:** ambos repos (`retro-api` y `retro-app`). Incluye la importación de las 14 portadas
+  reales de Grand Theft Auto desde `D:\Users\MSI-PC\Download\portadas_gta`.
+- **Criterio de aceptación global:** la sección **Álbumes** aparece en el menú; `/albums` lista los
+  álbumes con su progreso y una vista previa de portadas; `/albums/:id` muestra la cuadrícula de
+  cromos cuadrados, sin nombres ni etiquetas, con color/blanco y negro y los filtros **Todos / En
+  colección / Me faltan**; la API está protegida; los estados de carga, vacío y error están
+  resueltos; los tests nuevos están en verde; el álbum de GTA queda con **7 de 14** cromos
+  conseguidos usando las portadas reales.
+- **Rama propuesta:** `feat/albumes`. El agente no ejecuta comandos de Git: la rama la crea y la
+  mantiene el humano.
+
+## Decisiones acordadas
+
+1. **Un álbum = una saga.** La sección **Álbumes** es la entrada del menú y la pantalla de lista;
+   no hay un nivel intermedio distinto. Coincide con el boceto aprobado.
+2. **El estado «en colección» se calcula automáticamente por título.** Un cromo está conseguido si
+   en el inventario (`Game`) hay algún juego cuyo nombre normalizado (minúsculas, sin tildes, sin
+   signos de puntuación y con espacios simples) coincide con el título del cromo. No hay que
+   enlazar cada cromo a mano. Los títulos del manifiesto de GTA se pondrán con el mismo nombre que
+   usa el inventario (por ejemplo, `Grand Theft Auto: Vice City`) para que la coincidencia
+   funcione.
+3. **Una portada por cromo.** `AlbumGame.cover` será una única `ImageField`; al guardarla se
+   convierte a **WebP** (calidad 80). No se reutiliza `ItemImage`, que es para las fotos de
+   consolas, juegos y accesorios. Se guardará además un **color de acento** extraído de la portada
+   para el borde/brillo de los cromos en colección, como en el boceto.
+4. **Modelos en `inventory`:** `Album` y `AlbumGame` (no heredan de `ItemBase` porque no son
+   artículos del inventario). Migración nueva, nunca se edita una ya aplicada. `Album` solo tendrá
+   nombre; `AlbumGame` tendrá título, año opcional, portada y color de acento.
+5. **API plana y paginación en cliente** (como el resto de la app): `/api/albums/` y
+   `/api/album-games/`. La lista de álbumes devolverá `total_games`, `owned_games` y hasta 4
+   `preview_games` (id, título, portada, estado y color de acento). Los cromos se filtran con
+   `?album=<id>`. Permisos `IsAuthenticated` en todo; sin paginación de servidor.
+6. **Gestión:** backend CRUD y admin desde la primera tarea; los formularios de la app (crear/editar
+   álbum y cromo, subir portada, borrar) se añaden en la tarea 6. Las pantallas de lista y detalle
+   se pueden ver con datos cargados desde el admin o desde la importación antes de tener los
+   formularios.
+7. **Importación de las portadas de GTA:** comando de gestión con manifiesto JSON. Se ejecutará
+   contra la base de datos de **desarrollo** en la tarea 3, con tu OK. Los originales de
+   `portadas_gta` no se tocan.
+8. **Diseño:** replicar el boceto aprobado: cabecera con progreso/porcentaje, pestañas **Todos /
+   En colección / Me faltan**, cromos cuadrados solo con la portada, color/blanco y negro, color de
+   acento por portada. No se incluye la nota de «Boceto visual» del HTML.
+9. **Documentación:** cada tarea se documenta en `docs/history/` solo cuando la confirmes. El
+   contrato de `AGENTS.md` §5.2 se actualiza al cerrar la tarea que lo cambie (ya se hizo tras la
+   tarea 2) y al final se verifica que las tres copias tienen el mismo hash. El listado anterior
+   que aparece debajo de este plan no se toca.
+
+## Tareas
+
+- [x] **1. Backend — modelos, migración y admin** — `Album` y `AlbumGame`, portada WebP, color de
+  acento, migración nueva, admin y tests. · repo: `retro-api`
+  ✅ Completada el 31/12/2026 — doc: `retro-api/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **2. Backend — API de álbumes y cromos** — serializers, viewsets, router, `owned` por título
+  normalizado, resumen de álbumes, subida de portada, permisos, N+1 y tests. · repo: `retro-api`
+  ✅ Completada el 31/12/2026 — doc: `retro-api/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **3. Backend — importación de las 14 portadas de GTA** — comando de gestión + manifiesto,
+  tests y carga en la BD de desarrollo. · repo: `retro-api`
+  ✅ Completada el 31/12/2026 — doc: `retro-api/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **4. Frontend — base, navegación y lista de álbumes** — interfaces, servicio de lista, rutas, enlace
+  **Álbumes** en el menú, lista con portadas y progreso, estados y tests. · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **5. Frontend — detalle del álbum** — cabecera con porcentaje, pestañas, cuadrícula de cromos
+  cuadrados solo con portada, color/BN y tests. · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **6. Frontend — gestión de álbumes y cromos** — formulario de álbum, gestión de cromos, subida
+  de portada, borrado y tests. · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **7. Backend — enlace de cromos y total gastado** — `game_id` en cromos, `total_spent` en
+  álbumes, tests y actualización del contrato. · repo: `retro-api`
+  ✅ Completada el 31/12/2026 — doc: `retro-api/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **8. Frontend — cromos enlazados y total gastado** — enlaces a la ficha del juego y total
+  gastado en la cabecera; el anillo de la derecha no se toca. · repo: `retro-app`
+  ✅ Completada el 31/12/2026 — doc: `retro-app/docs/history/2026-12-31-albumes-de-sagas.md`
+- [x] **9. Cierre — documentación y verificación completa** — revisar `AGENTS.md` (ya actualizado
+  en §2 y §5.2), historiales confirmados, plan actualizado, suites completas y comprobación
+  manual. · repo: `ambos`
+  ✅ Completada el 31/12/2026 — docs: `retro-api/docs/history/2026-12-31-albumes-de-sagas.md` y
+  `retro-app/docs/history/2026-12-31-albumes-de-sagas.md`
+
+## Detalle de las tareas
+
+### 1. Backend — modelos, migración y admin
+
+Crear `Album` y `AlbumGame` en `inventory/models/` (un modelo por archivo), la migración nueva, el
+admin con inline y la conversión a WebP/color de acento. La conversión de imágenes se compartirá
+con `ItemImage` mediante un helper para no duplicar la lógica. Tests de modelo, imagen, borrado y
+admin.
+
+### 2. Backend — API de álbumes y cromos
+
+Serializers y viewsets para `/api/albums/` y `/api/album-games/`; en la respuesta del álbum,
+`total_games`, `owned_games` y `preview_games`; el estado `owned` se calcula con el título
+normalizado y se evita el N+1; la portada se sube por multipart en el cromo. Tests de contrato,
+permisos, validaciones, N+1 y subida/borrado de portada.
+
+### 3. Backend — importación de las 14 portadas de GTA
+
+Comando de gestión que lee una carpeta y un manifiesto JSON (archivo → título → año), crea el
+álbum y los cromos, reutiliza la conversión a WebP y es idempotente. Tests del comando. Después se
+ejecuta contra la BD de desarrollo y se comprueba el resultado 7/14.
+
+### 4. Frontend — base, navegación y lista de álbumes
+
+Interfaces y barrel, `AlbumService.getList()`, rutas lazy, enlace **Álbumes** en la barra superior
+con color propio (como las otras categorías), pantalla `/albums` con tarjetas de álbum (portada en
+mosaico, contador y barra de progreso) y estados de carga/vacío/error. Tests del servicio y del
+componente.
+
+### 5. Frontend — detalle del álbum
+
+Ruta `/albums/:id`: `AlbumService.getById()` y `AlbumGameService` con filtro `?album=<id>`;
+cabecera con nombre, rango de años, barra y anillo de porcentaje; pestañas de filtro; cuadrícula de
+cromos cuadrados solo con la portada, a color o en blanco y negro; estado de error con reintento.
+Replicar el boceto aprobado. Tests de filtros, estados y renderizado.
+
+### 6. Frontend — gestión de álbumes y cromos
+
+Formulario de álbum (alta/edición/borrado) y gestión de cromos (listado de gestión, alta/edición/
+borrado y subida de portada). El botón **+ Nuevo álbum** del boceto cobrará vida aquí. Tests de
+validaciones, envío de `FormData` y estados.
+
+### 7. Backend — enlace de cromos y total gastado
+
+Añadir a la respuesta de cromos `game_id` (solo lectura, nullable) y a la de álbumes `total_spent`
+(solo lectura, decimal). Se calcula con el índice de títulos normalizados del inventario:
+`game_id` elige la ficha con precio y, si empatan, la de menor id; `total_spent` suma `total_price`
+(o `price` si falta) de todas las fichas que coincidan con algún cromo del álbum. Sin migración y
+sin aumentar las consultas. Tests de contrato, duplicados, importes, nulos y N+1.
+
+### 8. Frontend — cromos enlazados y total gastado
+
+Añadir `game_id` y `total_spent` a las interfaces y al detalle: los cromos en colección enlazan a
+`/games/:id` y los que faltan no son clicables. Mostrar **Total gastado en la saga** en la parte
+izquierda de la cabecera, debajo de la barra de progreso, sin modificar el anillo de la derecha.
+Tests y actualización de los datos de prueba de los componentes de álbumes.
+
+### 9. Cierre — documentación y verificación completa
+
+Verificar que `AGENTS.md` (§2 y §5.2, ya actualizados) sigue sincronizado en las **tres copias**
+con el mismo hash; escribir los historiales que falten tras tus confirmaciones; actualizar el
+estado de este plan y ejecutar la suite completa de backend y frontend más el build. Dejar el
+resumen de verificación al humano.
+
+## Archivos previstos (aviso)
+
+- **Backend:** `inventory/models/Album.py`, `inventory/models/AlbumGame.py`,
+  `inventory/images.py` (helper de WebP/color), `inventory/models/Image.py` (usar el helper),
+  migración nueva, `inventory/admin.py`, `inventory/api/serializers/album.py`,
+  `inventory/api/serializers/album_game.py`, `inventory/api/views/view_album.py`,
+  `inventory/api/views/view_album_game.py`, `inventory/api/router.py`,
+  `inventory/management/commands/...`, tests en `inventory/tests/`.
+- **Frontend:** `src/app/models/album.interface.ts`, `album-game.interface.ts`, barrel,
+  `src/app/features/albums/**` (servicio, rutas, lista, detalle y formularios),
+  `src/app/app.routes.ts`, `src/app/core/layout.component.html`, `src/app/core/api.service.ts`
+  (parámetro `album`), `src/styles.scss` (color del cuarto enlace de navegación) y sus `.spec.ts`.
+- **Documentación:** `retro-api/docs/PLAN.md`, los historiales que correspondan y las tres copias
+  de `AGENTS.md` solo al cerrar cada tarea confirmada.
+
+## Riesgos y notas
+
+- La coincidencia por título es deliberadamente automática, pero si un juego se llama distinto en
+  el inventario que en el cromo, no se marcará. Los títulos de GTA se alinearán con los del
+  inventario actual; si más adelante hace falta un enlace manual, se añadirá como tarea aparte.
+- La gestión desde la app es la tarea 6; hasta entonces los datos se cargan por admin/importación.
+  Si prefieres dejar solo el admin y quitar los formularios, dímelo y ajusto el plan.
+- La importación de GTA escribe en la BD de desarrollo; no se ejecutará sin tu OK y no toca los
+  archivos originales de `portadas_gta`.
+- Cada tarea se para a esperar tu confirmación; no se avanza a la siguiente sin el «¿Todo bien?».
+
+---
+
+# Listado anterior — Mejoras de RETRO_INVENTORY
 
 > Estado: **propuesta**, pendiente de tu OK. No se ha escrito ni una línea de código.
 > Los estados de cada tarea se actualizan **solo** cuando el humano confirma (§9.2 del `AGENTS.md`).
