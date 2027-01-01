@@ -1,4 +1,79 @@
-# PLAN — Álbumes: borrar desde el listado y volver al álbum de origen
+# PLAN — Álbumes: volver al listado desde el detalle
+
+> Estado: **completado**. Tarea 1 completada el 01/01/2027.
+> Fecha: 01/01/2027.
+
+- **Objetivo:** sustituir las migas de pan del detalle del álbum por un enlace claro para volver al
+  listado de álbumes.
+- **Alcance:** frontend (`retro-app`). Plantilla, estilos y prueba del detalle; sin backend ni
+  dependencias.
+- **Criterio de aceptación:** la barra superior del detalle muestra el enlace «← Volver a Álbumes»
+  apuntando a `/albums`; los botones «Editar álbum» y «Gestionar juegos» siguen igual; tests y build
+  en verde.
+- **Origen:** petición directa del humano del 01/01/2027.
+- **Rama de trabajo:** `feat/T06-animaciones-albumes` (misma rama, por indicación del humano;
+  PR #10).
+- **Riesgos:** que el nuevo enlace descoloque la barra en móvil; se mantiene el `flex-wrap` actual.
+
+## Decisiones
+
+1. **Sustituir el breadcrumb:** se quita «Álbumes › [nombre]»; el nombre del álbum ya está en la
+   cabecera.
+2. **Enlace semántico:** `<a routerLink="/albums">` con texto visible; la flecha decorativa queda
+   oculta a lectores de pantalla.
+3. **Acciones intactas:** «Editar álbum» y «Gestionar juegos» se mantienen a la derecha.
+4. **Tests:** se añade una comprobación del enlace en `detail.component.spec.ts`.
+
+## Tareas
+
+- [x] **1. Sustituir las migas por «Volver a Álbumes»** — barra superior del detalle. · repo: `retro-app`
+  ✅ Completada el 01/01/2027 — doc: `retro-app/docs/history/2027-01-01-albumes-volver-listado.md`
+
+---
+
+# Listado anterior — Álbumes: animaciones de entrada
+
+> Estado: **completado**. Tarea 1 completada el 01/01/2027.
+> Fecha: 01/01/2027.
+
+- **Objetivo:** que el listado de álbumes, la cabecera y los juegos de cada álbum aparezcan con una
+  animación de entrada en cascada, en lugar de aparecer de golpe.
+- **Alcance:** frontend (`retro-app`). Estilos SCSS y bindings de índice/retardo en la plantilla
+  del detalle para la cascada; sin backend, TS nuevo ni dependencias.
+- **Criterio de aceptación:** las tarjetas del listado y del detalle, la caja superior y la barra
+  de filtros entran con la animación `fadeInUp` reutilizada del tema, con retardos en cascada y sin
+  romper hover ni layout; se comportan como el resto de la app (que no consulta
+  `prefers-reduced-motion`); tests y build en verde.
+- **Origen:** petición directa del humano del 01/01/2027.
+- **Rama de trabajo:** `feat/T06-animaciones-albumes` (PR #10).
+- **Riesgos:** que la animación oculte contenido si se rompe el CSS o impida el hover al terminar;
+  se usa `animation-fill-mode: backwards`. Las animaciones siguen el patrón actual de la app y no se
+  desactivan con `prefers-reduced-motion`.
+
+## Decisiones
+
+1. **Reutilizar `fadeInUp`:** ya existe en `styles.scss` y es la animación que usan las páginas de
+   categoría; se aplica con `animation-fill-mode: backwards` para no bloquear los `transform` de
+   hover al terminar.
+2. **Cascada con CSS:** las tarjetas del listado usan retardos por `:nth-child`; en el detalle, la
+   cabecera, la barra y las fichas comparten la clase `.enter`, y los retardos van inline para no
+   superar el presupuesto de 6 kB del SCSS del componente.
+3. **Skeleton:** no se anima; solo el contenido real.
+4. **Consistencia:** las animaciones nuevas no se condicionan a `prefers-reduced-motion`, igual que
+   el resto de animaciones de la app; el humano lo pidió así tras comprobar ese comportamiento.
+5. **Filtros:** las fichas que entren al cambiar de filtro también se animan.
+6. **Tests:** se añade una comprobación del índice de cascada en el spec del detalle; el resto del
+   cambio es CSS y se verifica con la suite completa y el build.
+
+## Tareas
+
+- [x] **1. Añadir animaciones de entrada en Álbumes** — tarjetas del listado, caja superior, barra
+  de filtros y fichas de juego. · repo: `retro-app`
+  ✅ Completada el 01/01/2027 — doc: `retro-app/docs/history/2027-01-01-albumes-animaciones.md`
+
+---
+
+# Listado anterior — Álbumes: borrar desde el listado y volver al álbum de origen
 
 > Estado: **completado**. Tareas 1 y 2 completadas el 31/12/2026.
 > Fecha: 31/12/2026.
